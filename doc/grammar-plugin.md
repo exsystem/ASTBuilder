@@ -59,14 +59,23 @@ This function will be called for each term rule during parsing. You can use this
 
 ### `GetMode`
 
-This function will be called to get the current parsing mode.
+This function returns a borrowed pointer to the current parsing mode string,
+which is owned by the lexer's mode stack. The plug-in must not free the pointer.
+It remains valid until that mode is popped or parsing ends. If the plug-in needs
+to retain the mode string beyond that point, it must make its own copy.
 
 ### `GetTokenKind`
-This function will be called to get the kind of the current token.
+
+This function returns a borrowed pointer to the current token kind name, which
+is owned by the grammar and remains valid until parsing ends. The plug-in must
+not free the pointer.
 
 ### `GetTokenValue`
 
-This function will be called to get the value of the current token.
+This function returns a borrowed pointer to the current token value, which is
+owned by the lexer. The plug-in must not free the pointer. It remains valid only
+until the token value is replaced, such as by `InsertToken` or by fetching the
+next token. The plug-in must copy it if it needs to retain it beyond that point.
 
 ### `InsertToken`
 

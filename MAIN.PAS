@@ -87,9 +87,6 @@ Var
   {$ENDIF}
   mContext: TContext;
   mLexer: PCodeLexer;
-  mPluginMode: PTChar;
-  mPluginTokenKind: PTChar;
-  mPluginTokenValue: PTChar;
 
 Procedure TCodeLexer_Init(Var Self: PCodeLexer);
 {$IFDEF VINTAGE} Far; {$ENDIF}
@@ -139,28 +136,18 @@ End;
 
 Function GetMode: PTChar;
 Begin
-  FreeStr(mPluginMode);
-  mPluginMode := nil;
-  mPluginMode := TCharStrNew(PPTChar(TStack_Top(mLexer^.Mode))^);
-  Result := mPluginMode;
+  Result := PPTChar(TStack_Top(mLexer^.Mode))^;
 End;
 
 Function GetTokenKind: PTChar;
 Begin
-  FreeStr(mPluginTokenKind);
-  mPluginTokenKind := nil;
-  mPluginTokenKind := TCharStrNew(
-    TGrammarNode_GetTermRuleName(mLexer^.GrammarNode,
-      PTermRule(mLexer^.Parent.CurrentToken.Kind)^));
-  Result := mPluginTokenKind;
+  Result := TGrammarNode_GetTermRuleName(mLexer^.GrammarNode,
+    PTermRule(mLexer^.Parent.CurrentToken.Kind)^);
 End;
 
 Function GetTokenValue: PTChar;
 Begin
-  FreeStr(mPluginTokenValue);
-  mPluginTokenValue := nil;
-  mPluginTokenValue := TCharStrNew(mLexer^.Parent.CurrentToken.Value);
-  Result := mPluginTokenValue;
+  Result := mLexer^.Parent.CurrentToken.Value;
 End;
 
 Procedure InsertToken(Kind: PTChar; Value: PTChar);
@@ -282,12 +269,6 @@ Begin
   Begin
     FreeLibrary(mHandle);
   End;
-  FreeStr(mPluginMode);
-  mPluginMode := nil;
-  FreeStr(mPluginTokenKind);
-  mPluginTokenKind := nil;
-  FreeStr(mPluginTokenValue);
-  mPluginTokenValue := nil;
   TParseTree_Destroy(mViewer^.FParseTree);
   TAstViewer_Destroy(PParser(mViewer));
   Dispose(mViewer);
